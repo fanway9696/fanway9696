@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kabinda Entertainment Group</title>
-<meta name="description" content="Kabinda Entertainment Group is a Vancouver media and creative company running social media in Chinese and English.">
+<meta name="description" content="Kabinda Entertainment Group is a Vancouver content company that plans, shoots, manages talent and distributes Chinese-language content in Canada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -55,11 +55,13 @@ html[data-lang="en"] .zh,html[data-lang="zh"] .en{display:none}
 
 /* hero */
 .hero{padding:clamp(40px,8vw,104px) var(--gutter) clamp(40px,6vw,72px)}
-.hero h1{margin:0;font-weight:800;font-stretch:var(--stretch);font-size:clamp(46px,11.6vw,196px);line-height:.9;letter-spacing:-.035em;text-transform:uppercase}
+.hero h1{margin:0;font-weight:800;font-stretch:var(--stretch);font-size:clamp(30px,7.6vw,132px);line-height:.92;letter-spacing:-.035em;text-transform:uppercase}
 .hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 .line>span{display:block;animation:rise 1s var(--ease) both}
+.hero h1>span{display:block}
 .hero h1 .line:nth-child(2)>span{animation-delay:.09s}
-.hero h1 .han{font-weight:900;font-stretch:100%;letter-spacing:0;line-height:1.08;font-size:.8em;text-transform:none}
+.hero h1 .line:nth-child(3)>span{animation-delay:.18s}
+.hero h1 .han{font-weight:900;font-stretch:100%;letter-spacing:0;line-height:1.12;font-size:clamp(44px,12.6vw,210px)}
 @keyframes rise{from{transform:translateY(105%)}to{transform:none}}
 .dot{font-style:normal;color:var(--red-lit)}
 .hero-foot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end;margin-top:clamp(32px,5vw,64px)}
@@ -98,10 +100,24 @@ html[data-lang="zh"] .statement{letter-spacing:0;line-height:1.35;font-weight:70
 
 /* terms */
 .terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px) clamp(24px,4vw,56px);margin:0}
-.terms dt{font-weight:700;font-size:22px;letter-spacing:-.01em;margin-bottom:8px;padding-top:18px;border-top:1px solid var(--ink)}
+.terms dt{font-weight:700;font-size:clamp(22px,2vw,28px);letter-spacing:-.01em;margin-bottom:8px;padding-top:18px;border-top:1px solid var(--ink)}
 .terms dd{margin:0;color:var(--muted);font-size:17px}
 
-/* pilot: the blue field */
+.bridge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.bridge .side{padding:clamp(24px,3vw,40px) clamp(20px,3vw,40px) 0 0}
+.bridge .side:last-child{padding:clamp(24px,3vw,40px) 0 0 clamp(20px,3vw,40px)}
+.bridge h3{margin:0 0 6px;font-weight:800;font-stretch:112%;font-size:clamp(24px,2.6vw,38px);letter-spacing:-.02em;text-transform:uppercase}
+.bridge .who-line{margin:0 0 14px;font-weight:600;color:var(--ink)}
+.bridge p{margin:0;color:var(--muted)}
+.bridge .mid{background:var(--red);color:var(--on-red);padding:clamp(28px,3.4vw,48px) clamp(20px,2.6vw,36px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.bridge .mid svg{width:100%;height:auto;color:var(--on-red)}
+.bridge .mid svg use{--red:#0e1a14}
+.bridge .mid p{color:var(--on-red);font-weight:500}
+.aim{margin:0 0 20px;font-weight:600;font-size:clamp(18px,1.6vw,22px)}
+.vision{margin:0;font-weight:800;font-stretch:112%;font-size:clamp(34px,6.4vw,104px);line-height:1.02;letter-spacing:-.03em;max-width:16em;text-wrap:balance}
+html[data-lang="zh"] .vision{letter-spacing:0;line-height:1.2;font-weight:900}
+.pilot{padding-bottom:clamp(56px,8vw,112px)}
+/* the red field */
 .pilot{background:var(--red);color:var(--on-red);padding-top:clamp(56px,8vw,112px)}
 .pilot-grid{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
 .ninety{font-weight:900;font-stretch:125%;font-size:clamp(150px,30vw,500px);line-height:.74;letter-spacing:-.04em;margin:0 0 0 -.04em}
@@ -118,7 +134,7 @@ html[data-lang="zh"] .statement{letter-spacing:0;line-height:1.35;font-weight:70
 .next-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
 .ask{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ask li{padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,1.6vw,22px)}
-.who{margin-top:40px}
+.who{margin-top:0}
 .who strong{display:block;font-weight:700;font-size:24px;letter-spacing:-.01em}
 .who span{color:var(--muted)}
 .next-grid .lead{margin:0 0 28px;color:var(--muted);font-size:clamp(18px,1.6vw,22px);max-width:26em}
@@ -129,10 +145,11 @@ footer{border-top:1px solid var(--line);padding:32px 0 0;overflow:hidden}
 
 @media (max-width:860px){
   .nav-links a.link{display:none}
-  .hero-foot,.rows li,.next-grid,.pilot-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-foot,.rows li,.next-grid,.pilot-grid,.bridge{grid-template-columns:minmax(0,1fr)}
+  .bridge .side,.bridge .side:last-child{padding:24px 0}
   .hero-foot .act{justify-self:start}
   .rows li{gap:8px}
-  .terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .terms{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:minmax(0,1fr);border-top:0}
   .steps li,.steps li+li{padding:20px 0;border-left:0;border-top:1px solid rgba(247,244,238,.5)}
 }
@@ -154,142 +171,128 @@ footer{border-top:1px solid var(--line);padding:32px 0 0;overflow:hidden}
 <header class="nav">
   <a class="mark" href="#top" aria-label="Kabinda Entertainment Group"><svg viewBox="0 0 8238 1062" role="img" aria-hidden="true"><use href="#k-mark"/></svg></a>
   <nav class="nav-links" aria-label="Sections">
-    <a class="link" href="#services"><span class="en">Services</span><span class="zh">服務</span></a>
-    <a class="link" href="#how"><span class="en">How we work</span><span class="zh">合作方式</span></a>
-    <a class="link" href="#pilot"><span class="en">Pilot</span><span class="zh">試運營</span></a>
+    <a class="link" href="#why"><span class="en">Why us</span><span class="zh">為什麼</span></a>
+    <a class="link" href="#services"><span class="en">What we do</span><span class="zh">業務</span></a>
+    <a class="link" href="#clients"><span class="en">Who we work with</span><span class="zh">合作對象</span></a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="lang-en" aria-pressed="true">EN</button>
       <button type="button" id="lang-zh" aria-pressed="false">繁中</button>
     </div>
-    <a class="btn" href="#next"><span class="en">Let's talk</span><span class="zh">聯絡我們</span></a>
+    <a class="btn" href="#next"><span class="en">Let's talk</span><span class="zh">聊合作</span></a>
   </nav>
 </header>
 
 <main id="top">
   <div class="hero">
     <h1 id="kinetic">
-      <span class="line"><span>Native in English<i class="dot">.</i></span></span>
-      <span class="line"><span class="han" lang="zh-Hant">中文也是母語<i class="dot">。</i></span></span>
+      <span class="en">
+        <span class="line"><span>Film the story<i class="dot">.</i></span></span>
+        <span class="line"><span>Bring the people<i class="dot">.</i></span></span>
+        <span class="line"><span>Make it travel<i class="dot">.</i></span></span>
+      </span>
+      <span class="zh han" lang="zh-Hant">
+        <span class="line"><span>把內容拍出來<i class="dot">，</i></span></span>
+        <span class="line"><span>把人帶進來<i class="dot">，</i></span></span>
+        <span class="line"><span>把聲量做出去<i class="dot">。</i></span></span>
+      </span>
     </h1>
     <div class="hero-foot">
       <p>
-        <span class="en"><strong>Kabinda Entertainment Group is a Vancouver media and creative company.</strong> We plan, produce and run social media for professionals and businesses who need to be seen and trusted in both languages.</span>
-        <span class="zh"><strong>Kabinda Entertainment Group 是溫哥華的媒體與創意公司。</strong>我們為需要同時在中文和英文世界建立專業形象的個人與企業，策劃、製作並營運社交媒體。</span>
+        <span class="en"><strong>Kabinda Entertainment Group is a Vancouver content company that plans, shoots, manages talent and distributes.</strong> One team for Chinese-language content in Canada, from the idea to the audience.</span>
+        <span class="zh"><strong>Kabinda Entertainment Group 是溫哥華一家會策劃、會拍、會帶人、會傳播的內容公司。</strong>華語內容在加拿大，從想法到受眾，一個團隊做完。</span>
       </p>
       <div class="act">
         <a class="btn" href="#next">
-          <span class="en">Start with 30 minutes</span><span class="zh">先聊三十分鐘</span>
+          <span class="en">Thirty minutes to talk</span><span class="zh">約 30 分鐘聊合作</span>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
         </a>
       </div>
     </div>
   </div>
 
-  <div class="marquee" aria-label="Platforms we run">
-    <ul>
-      <li><span class="en">WeChat Official Account</span><span class="zh">微信公眾號</span></li>
-      <li><span class="en">WeChat Channels</span><span class="zh">視頻號</span></li>
-      <li><span class="en">Xiaohongshu</span><span class="zh">小紅書</span></li>
-      <li>LinkedIn</li>
-      <li>Instagram</li>
-    </ul>
-    <ul aria-hidden="true">
-      <li><span class="en">WeChat Official Account</span><span class="zh">微信公眾號</span></li>
-      <li><span class="en">WeChat Channels</span><span class="zh">視頻號</span></li>
-      <li><span class="en">Xiaohongshu</span><span class="zh">小紅書</span></li>
-      <li>LinkedIn</li>
-      <li>Instagram</li>
-    </ul>
-    <ul aria-hidden="true">
-      <li><span class="en">WeChat Official Account</span><span class="zh">微信公眾號</span></li>
-      <li><span class="en">WeChat Channels</span><span class="zh">視頻號</span></li>
-      <li><span class="en">Xiaohongshu</span><span class="zh">小紅書</span></li>
-      <li>LinkedIn</li>
-      <li>Instagram</li>
-    </ul>
+  <div class="marquee" aria-label="What we do">
+    <ul><li><span class="en">Strategy</span><span class="zh">全案策劃</span></li><li><span class="en">Production</span><span class="zh">視覺製作</span></li><li><span class="en">Talent and IP</span><span class="zh">達人與 IP</span></li><li><span class="en">Distribution</span><span class="zh">全網傳播</span></li></ul><ul aria-hidden="true"><li><span class="en">Strategy</span><span class="zh">全案策劃</span></li><li><span class="en">Production</span><span class="zh">視覺製作</span></li><li><span class="en">Talent and IP</span><span class="zh">達人與 IP</span></li><li><span class="en">Distribution</span><span class="zh">全網傳播</span></li></ul><ul aria-hidden="true"><li><span class="en">Strategy</span><span class="zh">全案策劃</span></li><li><span class="en">Production</span><span class="zh">視覺製作</span></li><li><span class="en">Talent and IP</span><span class="zh">達人與 IP</span></li><li><span class="en">Distribution</span><span class="zh">全網傳播</span></li></ul><ul aria-hidden="true"><li><span class="en">Strategy</span><span class="zh">全案策劃</span></li><li><span class="en">Production</span><span class="zh">視覺製作</span></li><li><span class="en">Talent and IP</span><span class="zh">達人與 IP</span></li><li><span class="en">Distribution</span><span class="zh">全網傳播</span></li></ul>
   </div>
 
+  <section id="why"><div class="wrap">
+    <h2><span class="en">Both sides want to work together. The middle is missing.</span><span class="zh"><span class="nb">兩邊都想合作，</span><span class="nb">中間缺一個</span><span class="nb">靠得住的執行方。</span></span></h2>
+    <div class="bridge">
+      <div class="side">
+        <h3><span class="en">In China</span><span class="zh">國內</span></h3>
+        <p class="who-line"><span class="en">MCNs, creators and brands</span><span class="zh">MCN、達人和品牌</span></p>
+        <p><span class="en">They have talent, audience and budget. They lack shooting crews, local relationships and a compliance path in Canada.</span><span class="zh">有人才、有流量、有預算。缺的是在加拿大的拍攝執行、本地關係和合規路徑。</span></p>
+      </div>
+      <div class="mid">
+        <svg viewBox="0 0 8238 1062" role="img" aria-label="Kabinda"><use href="#k-mark"/></svg>
+        <p><span class="en">Strategy, production, hosting, compliance, distribution</span><span class="zh">策劃、製作、接待、合規、傳播</span></p>
+      </div>
+      <div class="side">
+        <h3><span class="en">In British Columbia</span><span class="zh">BC 省</span></h3>
+        <p class="who-line"><span class="en">Tourism bodies, brands and businesses</span><span class="zh">旅遊機構、品牌和商家</span></p>
+        <p><span class="en">They have the scenery, the products and the budget. They lack content that speaks to Chinese-language audiences, and a local team that can organise creators.</span><span class="zh">有風景、有產品、有預算。缺的是懂華語受眾的內容，和能把創作者組織起來的本地團隊。</span></p>
+      </div>
+    </div>
+  </div></section>
+
   <section id="services"><div class="wrap">
-    <h2><span class="en">One team, from the plan to the monthly report.</span><span class="zh"><span class="nb">一個團隊，</span><span class="nb">從策劃做到月度報告。</span></span></h2>
+    <h2><span class="en">Six lines of work, one team, one set of gear.</span><span class="zh"><span class="nb">六條業務線，</span><span class="nb">共用一個團隊</span><span class="nb">和一套設備。</span></span></h2>
     <ul class="rows">
       <li>
-        <h3><span class="en">Channel strategy</span><span class="zh">渠道策略</span></h3>
-        <p><span class="en">Positioning, content themes and a monthly calendar built around your market.</span><span class="zh">定位、內容主題，以及圍繞您所在市場制定的月度內容日曆。</span></p>
+        <h3><span class="en">Content production</span><span class="zh">內容製作</span></h3>
+        <p><span class="en">Brand films, interviews and shows.</span><span class="zh">品牌片、訪談、節目。</span></p>
       </li>
       <li>
-        <h3><span class="en">Chinese platforms</span><span class="zh">中文平台</span></h3>
-        <p><span class="en">WeChat articles and short video, and Xiaohongshu content within each platform's rules for your industry.</span><span class="zh">微信公眾號文章與視頻號短片；小紅書內容按平台對您所在行業的規則製作。</span></p>
+        <h3><span class="en">On-the-ground in Canada</span><span class="zh">加拿大落地服務</span></h3>
+        <p><span class="en">Shooting, hosting and coordination in Canada for MCNs and brands from China.</span><span class="zh">為國內 MCN 和品牌做在加拍攝、接待和協調。</span></p>
       </li>
       <li>
-        <h3><span class="en">English platforms</span><span class="zh">英文平台</span></h3>
-        <p><span class="en">LinkedIn and Instagram posts and articles for local and international audiences.</span><span class="zh">LinkedIn 與 Instagram 的帖文和文章，面向本地與國際受眾。</span></p>
+        <h3><span class="en">Personal IP incubation</span><span class="zh">達人 IP 孵化</span></h3>
+        <p><span class="en">Building a personal brand for business owners and professionals, on a monthly retainer.</span><span class="zh">為企業主和專業人士做個人 IP，按月合作。</span></p>
       </li>
       <li>
-        <h3><span class="en">Video production</span><span class="zh">影片製作</span></h3>
-        <p><span class="en">Filmed and AI-assisted content: short updates, location walk-throughs, sit-down interviews.</span><span class="zh">實拍與 AI 輔助（AIGC）內容：短訊、實地探訪、人物專訪。</span></p>
+        <h3><span class="en">Talent management</span><span class="zh">達人經紀</span></h3>
+        <p><span class="en">YourFan (你的范) signs and represents creators.</span><span class="zh">「你的范 YourFan」簽約並代理創作者。</span></p>
       </li>
       <li>
-        <h3><span class="en">Brand and creative</span><span class="zh">品牌與創意</span></h3>
-        <p><span class="en">Positioning, visual identity and campaign concepts.</span><span class="zh">品牌定位、視覺形象與活動創意。</span></p>
+        <h3><span class="en">Our own media channels</span><span class="zh">自有媒體矩陣</span></h3>
+        <p><span class="en">Accounts and shows we run ourselves across platforms, building an audience of our own.</span><span class="zh">全網平台自建帳號與欄目，沉澱自己的受眾。</span></p>
       </li>
       <li>
-        <h3><span class="en">Creators through YourFan</span><span class="zh">YourFan 你的范 創作者資源</span></h3>
-        <p><span class="en">Our talent and creator network, for campaigns that call for creators or KOLs.</span><span class="zh">我們旗下的達人與創作者網絡，在項目需要 KOL 時為您對接。</span></p>
+        <h3><span class="en">Travel content and events</span><span class="zh">文旅內容與活動</span></h3>
+        <p><span class="en">Co-productions with tourism bodies and brands, and cultural events.</span><span class="zh">與旅遊機構和品牌聯合出品，承辦文化活動。</span></p>
       </li>
     </ul>
   </div></section>
 
   <section id="fit"><div class="wrap">
     <p class="statement" id="statement">
-      <span class="en">You win business on trust and referrals. Your clients read Chinese, English, or both. You have no in-house team for content, video or channels. That is who we work for.</span>
-      <span class="zh">您的生意靠信任和轉介紹。您的客戶讀中文、英文，或兩者都讀。您沒有專門做內容、影片和帳號營運的團隊。我們服務的正是這樣的您。</span>
+      <span class="en">We shoot it ourselves. We manage the talent ourselves. We own the channels. And we bring talent and content from China into Canada.</span>
+      <span class="zh">我們自己拍，自己帶人，自己有渠道，並把國內的人才和內容帶進加拿大。</span>
     </p>
   </div></section>
 
-  <section id="how"><div class="wrap">
-    <h2><span class="en">Nothing goes out without your yes.</span><span class="zh"><span class="nb">您點頭之前，</span><span class="nb">什麼都不會發布。</span></span></h2>
+  <section id="clients"><div class="wrap">
+    <h2><span class="en">Three kinds of partner.</span><span class="zh">三類合作對象。</span></h2>
     <dl class="terms">
-      <div><dt><span class="en">Your approval first</span><span class="zh">先審後發</span></dt><dd><span class="en">You sign off the monthly calendar and every piece before it is published.</span><span class="zh">月度日曆和每一條內容，都經您確認後才發布。</span></dd></div>
-      <div><dt><span class="en">Industry rules</span><span class="zh">行業合規</span></dt><dd><span class="en">Content is prepared to fit your industry's advertising rules and your firm's brand standards. Final compliance sign-off stays with you.</span><span class="zh">內容按您所在行業的廣告規定和公司品牌規範準備，最終合規確認由您把關。</span></dd></div>
-      <div><dt><span class="en">You own everything</span><span class="zh">帳號歸您</span></dt><dd><span class="en">Accounts, logins and published content remain yours.</span><span class="zh">帳號、登入資料和已發布內容都屬於您。</span></dd></div>
-      <div><dt><span class="en">Confidentiality</span><span class="zh">保密</span></dt><dd><span class="en">No client names or private details appear without your written clearance.</span><span class="zh">未經您書面同意，不出現任何客戶姓名或私人資料。</span></dd></div>
-      <div><dt><span class="en">One contact</span><span class="zh">單一對接人</span></dt><dd><span class="en">A single person handles planning, production and reporting.</span><span class="zh">策劃、製作、匯報，由同一位對接人負責。</span></dd></div>
-      <div><dt><span class="en">Monthly reporting</span><span class="zh">月度報告</span></dt><dd><span class="en">Reach, engagement and inquiries, with next month's plan.</span><span class="zh">觸達、互動與查詢數據，附下月計劃。</span></dd></div>
+      <div><dt><span class="en">MCNs and brands from China</span><span class="zh">國內 MCN 與品牌</span></dt><dd><span class="en">We are your team on the ground in Canada. We do not compete for your creators; we only deliver the work here.</span><span class="zh">我們是您在加拿大的落地方。不搶達人，只做落地，利益不衝突。</span></dd></div>
+      <div><dt><span class="en">Business owners and professionals</span><span class="zh">本地企業主與專業人士</span></dt><dd><span class="en">You want a personal brand and have no structured team behind it. We plan it, film it and run it month by month.</span><span class="zh">想做個人 IP，缺一個成體系的團隊。我們按月為您策劃、拍攝和營運。</span></dd></div>
+      <div><dt><span class="en">Tourism bodies and brands</span><span class="zh">旅遊機構與品牌</span></dt><dd><span class="en">You need a content partner who speaks to audiences in China. We co-produce destination and brand content.</span><span class="zh">需要一個面向中國受眾的內容方。我們聯合出品目的地與品牌內容。</span></dd></div>
     </dl>
   </div></section>
 
-  <section id="pilot" class="pilot"><div class="wrap">
-    <div class="pilot-grid">
-      <p class="ninety" aria-hidden="true">90</p>
-      <div>
-        <h2><span class="en">A 90-day pilot</span><span class="zh">90 天試運營</span></h2>
-        <p class="lead"><span class="en">Start on one or two channels, and judge the work before committing longer.</span><span class="zh">先從一至兩個平台開始，看到成果再決定是否長期合作。</span></p>
-      </div>
-    </div>
-    <ol class="steps">
-      <li><span class="when"><span class="en">Weeks 1–2</span><span class="zh">第 1–2 週</span></span><p><span class="en">Discovery, review of your current accounts, positioning and the first content calendar.</span><span class="zh">需求溝通、現有帳號診斷、定位與第一份內容日曆。</span></p></li>
-      <li><span class="when"><span class="en">Weeks 3–12</span><span class="zh">第 3–12 週</span></span><p><span class="en">Production and publishing at an agreed weekly rhythm.</span><span class="zh">按約定的每週節奏製作並發布。</span></p></li>
-      <li><span class="when"><span class="en">End of month 3</span><span class="zh">第 3 個月末</span></span><p><span class="en">A results review and a decision on whether and how to continue.</span><span class="zh">成果檢討，決定是否以及如何繼續。</span></p></li>
-    </ol>
-    <p class="note"><span class="en">Scope and fee are set out in a short written proposal after our first conversation.</span><span class="zh">範圍與費用在首次溝通後，以簡短書面方案列明。</span></p>
+  <section id="vision" class="pilot"><div class="wrap">
+    <p class="aim"><span class="en">Where we are going</span><span class="zh">我們想成為</span></p>
+    <p class="vision">
+      <span class="en">The full-service content company on Canada's west coast that understands Chinese-language content best.</span>
+      <span class="zh">加拿大西岸最懂華語內容的全案公司。</span>
+    </p>
   </div></section>
 
   <section id="next"><div class="wrap">
-    <h2><span class="en">Thirty minutes, four questions.</span><span class="zh"><span class="nb">三十分鐘，</span><span class="nb">四個問題。</span></span></h2>
-    <div class="next-grid">
-      <div>
-        <p class="lead"><span class="en">A first conversation covers these. A written proposal follows.</span><span class="zh">第一次溝通聊清這四件事，之後我們提交書面方案。</span></p>
-        <div class="who">
-          <strong>Adrian Fan</strong>
-          <span>Kabinda Entertainment Group Inc. · Vancouver, BC</span>
-        </div>
-      </div>
-      <ul class="ask">
-        <li><span class="en">What you want most: new inquiries, or profile and reputation.</span><span class="zh">您最想要的是新客查詢，還是個人形象與口碑。</span></li>
-        <li><span class="en">Who you most need to reach, in which market and language.</span><span class="zh">最想觸達誰，在哪個市場、用哪種語言。</span></li>
-        <li><span class="en">Your existing accounts, and who manages them today.</span><span class="zh">現有哪些帳號，目前由誰管理。</span></li>
-        <li><span class="en">A monthly budget range.</span><span class="zh">每月預算範圍。</span></li>
-      </ul>
+    <h2><span class="en">Thirty minutes. Let's talk.</span><span class="zh"><span class="nb">約 30 分鐘，</span><span class="nb">聊合作。</span></span></h2>
+    <div class="who">
+      <strong>Adrian Fan</strong>
+      <span>Kabinda Entertainment Group Inc. · Vancouver, BC</span>
     </div>
   </div></section>
 </main>
