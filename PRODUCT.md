@@ -43,7 +43,9 @@ Social media written natively in Chinese and English (not translated), across bo
 - Sub-brand: YourFan (你的范), creator and talent management.
 - Contact person: Adrian Fan.
 - Domain: kabinda.ca.
-- No logo or brand assets have been supplied.
+- Logo: KABINDA wordmark with a red dot and an ENTERTAINMENT GROUP tagline, at kabinda-intro/kabinda-logo.svg (cream version, for dark grounds).
+- Brand colours, confirmed by the owner on 2026-12-03: cream #EFE6D3 / paper #F7F4EE, green-black ink #1B2A22 / #0E1A14, red #B5302B.
+- No written brand guideline document exists yet.
 
 ## Evidence on Hand
 
