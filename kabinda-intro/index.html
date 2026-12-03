@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kabinda Entertainment Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a bilingual studio sheet. Left-aligned, one wide column with a
+   narrow label rail; the red seal mark is the only loud element. */
+:root{
+  --paper:#f3f5f4;
+  --surface:#ffffff;
+  --ink:#10262b;
+  --muted:#56686c;
+  --line:#d3dbda;
+  --seal:#c8321f;
+  --deep:#0f3a40;
+  --on-deep:#eaf2f1;
+  --display:"Bricolage Grotesque","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --body:"Instrument Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0c1a1d;--surface:#132529;--ink:#e8efee;--muted:#9fb0b2;
+    --line:#274045;--seal:#ef5a45;--deep:#1a4a51;--on-deep:#eaf2f1;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0c1a1d;--surface:#132529;--ink:#e8efee;--muted:#9fb0b2;
+  --line:#274045;--seal:#ef5a45;--deep:#1a4a51;--on-deep:#eaf2f1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+html[data-lang="en"] .zh,html[data-lang="zh"] .en{display:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.01em}
+.seal{width:34px;height:34px;background:var(--seal);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:19px;border-radius:4px}
+.top nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.hero{padding:56px 0 64px;border-top:1px solid var(--line)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,6.4vw,68px);line-height:1.04;letter-spacing:-.02em;margin:0 0 24px;max-width:15ch;text-wrap:balance}
+html[data-lang="zh"] .hero h1{letter-spacing:0;line-height:1.2;max-width:12em}
+.hero h1 em{font-style:normal;color:var(--seal)}
+.hero p{max-width:60ch;margin:0 0 32px;font-size:19px;color:var(--muted)}
+.cta{display:inline-block;background:var(--seal);color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:4px}
+.platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding:0;list-style:none}
+.platforms li{border:1px solid var(--line);background:var(--surface);padding:5px 14px;border-radius:999px;font-size:14px;font-weight:500}
+
+section{padding:64px 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:220px 1fr;gap:32px}
+.row>*{min-width:0}
+h2{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.2;margin:0;text-wrap:balance}
+.lead{margin:0 0 28px;max-width:62ch;font-size:19px}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:24px}
+.card h3{font-family:var(--display);font-weight:700;font-size:19px;margin:0 0 8px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+
+.fit{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.fit li{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:36px 1fr;gap:12px;font-size:18px}
+.fit li:first-child{padding-top:0}
+.fit .mark{color:var(--seal);font-family:var(--display);font-weight:700}
+
+.terms{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 32px;margin:0}
+.terms dt{font-weight:600;margin-bottom:4px}
+.terms dd{margin:0;color:var(--muted);font-size:16px}
+
+.pilot{background:var(--deep);color:var(--on-deep);border-top:0}
+.pilot h2{color:var(--on-deep)}
+.pilot .lead{color:var(--on-deep)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps li{border-top:2px solid var(--seal);padding-top:16px}
+.steps .when{font-family:var(--display);font-weight:700;font-size:18px;display:block;margin-bottom:6px}
+.steps p{margin:0;font-size:16px;opacity:.85}
+.note{margin:28px 0 0;font-size:15px;opacity:.8}
+
+.ask{margin:0;padding:0;list-style:none;counter-reset:q;display:grid;gap:14px}
+.ask li{counter-increment:q;display:grid;grid-template-columns:36px 1fr;gap:12px;font-size:18px}
+.ask li::before{content:counter(q);font-family:var(--display);font-weight:700;color:var(--seal)}
+.contact{margin-top:36px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.contact strong{font-family:var(--display);font-size:20px;display:block}
+.contact span{color:var(--muted)}
+
+footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+@media (max-width:760px){
+  .row{grid-template-columns:1fr;gap:20px}
+  .grid,.terms,.steps{grid-template-columns:1fr}
+  section{padding:48px 0}
+  .hero{padding:40px 0 48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="seal" aria-hidden="true">K</span>Kabinda Entertainment Group</div>
+    <nav aria-label="Sections">
+      <a href="#services"><span class="en">Services</span><span class="zh">服务</span></a>
+      <a href="#how"><span class="en">How we work</span><span class="zh">合作方式</span></a>
+      <a href="#pilot"><span class="en">Pilot</span><span class="zh">试运营</span></a>
+      <a href="#next"><span class="en">Next step</span><span class="zh">下一步</span></a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-zh" aria-pressed="false">中文</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>
+      <span class="en">Social media that reads native in <em>Chinese and English</em>.</span>
+      <span class="zh">中文和英文，都写得像<em>母语</em>的社交媒体。</span>
+    </h1>
+    <p>
+      <span class="en">Kabinda Entertainment Group is a Vancouver media and creative company. We plan, produce and run social media for professionals and businesses who need to be seen and trusted in both languages.</span>
+      <span class="zh">Kabinda Entertainment Group 是温哥华的媒体与创意公司。我们为需要同时在中文和英文世界建立专业形象的个人与企业，策划、制作并运营社交媒体。</span>
+    </p>
+    <a class="cta" href="#next"><span class="en">Start with a 30-minute conversation</span><span class="zh">先聊 30 分钟</span></a>
+    <ul class="platforms" aria-label="Platforms">
+      <li><span class="en">WeChat Official Account</span><span class="zh">微信公众号</span></li>
+      <li><span class="en">WeChat Channels</span><span class="zh">视频号</span></li>
+      <li><span class="en">Xiaohongshu</span><span class="zh">小红书</span></li>
+      <li>LinkedIn</li>
+      <li>Instagram</li>
+    </ul>
+  </div>
+</div>
+
+<section id="services"><div class="wrap row">
+  <h2><span class="en">What we do</span><span class="zh">我们做什么</span></h2>
+  <div>
+    <p class="lead">
+      <span class="en">One managed service, from the plan to the monthly report. Each language is written from scratch, not translated.</span>
+      <span class="zh">从策划到月度报告，一站式托管。每种语言都从头撰写，不做翻译稿。</span>
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="en">Channel strategy</span><span class="zh">渠道策略</span></h3>
+        <p><span class="en">Positioning, content themes and a monthly calendar built around your market.</span><span class="zh">定位、内容主题，以及围绕您所在市场制定的月度内容日历。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Chinese platforms</span><span class="zh">中文平台</span></h3>
+        <p><span class="en">WeChat articles and short video, and Xiaohongshu content within each platform's rules for your industry.</span><span class="zh">微信公众号文章与视频号短视频；小红书内容按平台对您所在行业的规则制作。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">English platforms</span><span class="zh">英文平台</span></h3>
+        <p><span class="en">LinkedIn and Instagram posts and articles for local and international audiences.</span><span class="zh">LinkedIn 与 Instagram 的帖文和文章，面向本地与国际受众。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Video production</span><span class="zh">视频制作</span></h3>
+        <p><span class="en">Filmed and AI-assisted content: short updates, location walk-throughs, sit-down interviews.</span><span class="zh">实拍与 AI 辅助（AIGC）内容：短讯、实地探访、人物专访。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Brand and creative</span><span class="zh">品牌与创意</span></h3>
+        <p><span class="en">Positioning, visual identity and campaign concepts.</span><span class="zh">品牌定位、视觉形象与活动创意。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Creators through YourFan</span><span class="zh">YourFan 你的范 创作者资源</span></h3>
+        <p><span class="en">Our talent and creator network, for campaigns that call for creators or KOLs.</span><span class="zh">我们旗下的达人与创作者网络，在项目需要 KOL 时为您对接。</span></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="fit"><div class="wrap row">
+  <h2><span class="en">Who it suits</span><span class="zh">适合谁</span></h2>
+  <ul class="fit">
+    <li><span class="mark" aria-hidden="true">01</span><span><span class="en">You win business on trust and referrals, so staying visible between transactions matters.</span><span class="zh">您的生意靠信任和转介绍，两笔成交之间也需要持续被看见。</span></span></li>
+    <li><span class="mark" aria-hidden="true">02</span><span><span class="en">Your clients read Chinese, English, or both.</span><span class="zh">您的客户读中文、英文，或两者都读。</span></span></li>
+    <li><span class="mark" aria-hidden="true">03</span><span><span class="en">You have no in-house team for content, video or channel management.</span><span class="zh">您没有专门做内容、视频和账号运营的内部团队。</span></span></li>
+  </ul>
+</div></section>
+
+<section id="how"><div class="wrap row">
+  <h2><span class="en">How we work</span><span class="zh">合作方式</span></h2>
+  <dl class="terms">
+    <div><dt><span class="en">Your approval first</span><span class="zh">先审后发</span></dt><dd><span class="en">You sign off the monthly calendar and every piece before it is published.</span><span class="zh">月度日历和每一条内容，都经您确认后才发布。</span></dd></div>
+    <div><dt><span class="en">Industry rules</span><span class="zh">行业合规</span></dt><dd><span class="en">Content is prepared to fit your industry's advertising rules and your firm's brand standards. Final compliance sign-off stays with you.</span><span class="zh">内容按您所在行业的广告规定和公司品牌规范准备，最终合规确认由您把关。</span></dd></div>
+    <div><dt><span class="en">You own everything</span><span class="zh">账号归您</span></dt><dd><span class="en">Accounts, logins and published content remain yours.</span><span class="zh">账号、登录信息和已发布内容都属于您。</span></dd></div>
+    <div><dt><span class="en">Confidentiality</span><span class="zh">保密</span></dt><dd><span class="en">No client names or private details appear without your written clearance.</span><span class="zh">未经您书面同意，不出现任何客户姓名或私人信息。</span></dd></div>
+    <div><dt><span class="en">One contact</span><span class="zh">单一对接人</span></dt><dd><span class="en">A single person handles planning, production and reporting.</span><span class="zh">策划、制作、汇报，由同一位对接人负责。</span></dd></div>
+    <div><dt><span class="en">Monthly reporting</span><span class="zh">月度报告</span></dt><dd><span class="en">Reach, engagement and inquiries, with next month's plan.</span><span class="zh">触达、互动与询盘数据，附下月计划。</span></dd></div>
+  </dl>
+</div></section>
+
+<section id="pilot" class="pilot"><div class="wrap row">
+  <h2><span class="en">A 90-day pilot</span><span class="zh">90 天试运营</span></h2>
+  <div>
+    <p class="lead">
+      <span class="en">Start on one or two channels, and judge the work before committing longer.</span>
+      <span class="zh">先从一至两个平台开始，看到成果再决定是否长期合作。</span>
+    </p>
+    <ol class="steps">
+      <li><span class="when"><span class="en">Weeks 1–2</span><span class="zh">第 1–2 周</span></span><p><span class="en">Discovery, review of your current accounts, positioning and the first content calendar.</span><span class="zh">需求沟通、现有账号诊断、定位与第一份内容日历。</span></p></li>
+      <li><span class="when"><span class="en">Weeks 3–12</span><span class="zh">第 3–12 周</span></span><p><span class="en">Production and publishing at an agreed weekly rhythm.</span><span class="zh">按约定的每周节奏制作并发布。</span></p></li>
+      <li><span class="when"><span class="en">End of month 3</span><span class="zh">第 3 个月末</span></span><p><span class="en">A results review and a decision on whether and how to continue.</span><span class="zh">成果复盘，决定是否以及如何继续。</span></p></li>
+    </ol>
+    <p class="note">
+      <span class="en">Scope and fee are set out in a short written proposal after our first conversation.</span>
+      <span class="zh">范围与费用在首次沟通后，以简短书面方案列明。</span>
+    </p>
+  </div>
+</div></section>
+
+<section id="next"><div class="wrap row">
+  <h2><span class="en">Next step</span><span class="zh">下一步</span></h2>
+  <div>
+    <p class="lead">
+      <span class="en">A 30-minute conversation covers four questions. A written proposal follows.</span>
+      <span class="zh">30 分钟沟通，聊清四件事，之后我们提交书面方案。</span>
+    </p>
+    <ol class="ask">
+      <li><span><span class="en">What you want most: new inquiries, or profile and reputation.</span><span class="zh">您最想要的是新客询盘，还是个人形象与口碑。</span></span></li>
+      <li><span><span class="en">Who you most need to reach, in which market and language.</span><span class="zh">最想触达谁，在哪个市场、用哪种语言。</span></span></li>
+      <li><span><span class="en">Your existing accounts, and who manages them today.</span><span class="zh">现有哪些账号，目前由谁管理。</span></span></li>
+      <li><span><span class="en">A monthly budget range.</span><span class="zh">每月预算范围。</span></span></li>
+    </ol>
+    <div class="contact">
+      <strong>Adrian Fan</strong>
+      <span>Kabinda Entertainment Group Inc. · Vancouver, BC</span>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <footer>© 2026 Kabinda Entertainment Group Inc.</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement,en=document.getElementById('lang-en'),zh=document.getElementById('lang-zh');
+  function set(l){
+    root.setAttribute('data-lang',l);
+    root.setAttribute('lang',l==='zh'?'zh-Hans':'en');
+    en.setAttribute('aria-pressed',String(l==='en'));
+    zh.setAttribute('aria-pressed',String(l==='zh'));
+    try{localStorage.setItem('kabinda-lang',l)}catch(e){}
+  }
+  en.addEventListener('click',function(){set('en')});
+  zh.addEventListener('click',function(){set('zh')});
+  try{var s=localStorage.getItem('kabinda-lang');if(s==='zh'||s==='en')set(s)}catch(e){}
+})();
+</script>
+</body>
+</html>
