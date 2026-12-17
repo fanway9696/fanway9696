@@ -162,10 +162,10 @@ const S=[
  {nav:["How","怎麼做","怎么做","Méthode"],
   h:["One loop, four steps.","一個閉環，四步。","一个闭环，四步。","Une boucle, quatre étapes."],shape:"loop",
   opts:[
-   {k:["Plan","策劃","策划","Planifier"],p:["We study the audience and what they search for, then pick the platforms.","研究受眾和搜索詞，再選定平台。","研究受众和搜索词，再选定平台。","Nous étudions le public et ses recherches, puis nous choisissons les plateformes."],s:["You get: the plan and what counts as success","交付：傳播方案與成功指標","交付：传播方案与成功指标","Vous recevez\u00a0: le plan et les critères de réussite"]},
+   {k:["Strategy","策略","策略","Stratégie"],p:["We study the audience and what they search for, then pick the platforms.","研究受眾和搜索詞，再選定平台。","研究受众和搜索词，再选定平台。","Nous étudions le public et ses recherches, puis nous choisissons les plateformes."],s:["You get: the strategy and what counts as success","交付：傳播策略與成功指標","交付：传播策略与成功指标","Vous recevez\u00a0: la stratégie et les critères de réussite"]},
    {k:["Produce","製作","制作","Produire"],p:["Fanway Production shoots and writes native content, in Chinese or in English.","Fanway Production 拍攝和撰寫中英文原生內容。","Fanway Production 拍摄和撰写中英文原生内容。","Fanway Production tourne et rédige du contenu natif, en chinois ou en anglais."],s:["You get: short videos and posts","交付：短視頻和圖文","交付：短视频和图文","Vous recevez\u00a0: des vidéos courtes et des publications"]},
    {k:["Seed","投放","投放","Diffuser"],p:["Fanway Media matches creators, distributes and builds owned channels.","Fanway Media 匹配達人、分發傳播、經營自有媒體。","Fanway Media 匹配达人、分发传播、经营自有媒体。","Fanway Media trouve les créateurs, diffuse et développe des canaux propres."],s:["You get: your story in front of the right audience","交付：內容觸達目標受眾","交付：内容触达目标受众","Vous obtenez\u00a0: votre histoire devant le bon public"]},
-   {k:["Operate","營運","运营","Gérer"],p:["We run the accounts and answer the audience. What we learn shapes the next plan.","代營運賬號、回應受眾；學到的東西回到下一輪策劃。","代运营账号、回应受众；学到的东西回到下一轮策划。","Nous gérons les comptes et répondons au public. Ce que nous apprenons nourrit le plan suivant."],s:["You get: a report on what moved","交付：數據覆盤報告","交付：数据复盘报告","Vous recevez\u00a0: un bilan des résultats"]}]},
+   {k:["Operate","營運","运营","Gérer"],p:["We run the accounts and answer the audience. What we learn shapes the next strategy.","代營運賬號、回應受眾；學到的東西回到下一輪策略。","代运营账号、回应受众；学到的东西回到下一轮策略。","Nous gérons les comptes et répondons au public. Ce que nous apprenons nourrit la stratégie suivante."],s:["You get: a report on what moved","交付：數據覆盤報告","交付：数据复盘报告","Vous recevez\u00a0: un bilan des résultats"]}]},
  {nav:["Proof","實績","实绩","Preuves"],
   h:["Experience you can borrow.","借得到的經驗。","借得到的经验。","Une expérience à votre service."],shape:"word",
   opts:[
@@ -1683,6 +1683,8 @@ const STEPS=[ // colour and the object that stands for the step
 STEPS.forEach((st,i)=>{const i_=new Image();i_.onload=()=>{marks["step"+i]=i_};
   i_.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'+st.icon+'</svg>')});
 const stepsEl=document.querySelector("#steps");
+// a step the visitor picked stays for a while before the loop moves on
+panel.addEventListener("click",e=>{if(e.target.closest(".chips button")){touchedAt=performance.now();stepWait=0}});
 const nodes=STEPS.map(()=>{const d=el("div","",stepsEl);d.className="node";return d});
 
 // a glass tube with light running round it, and a bead at each step
@@ -1733,19 +1735,18 @@ void main(){
 }`;
 const waveProg=program(GVS,WFS);
 let castT=0;
-// Four platforms lead, each at its own distance. The others stand far behind them in eight open places and take
-// turns there, so every platform is seen and nothing is crowded. x and y are fractions of a wing beside the mast, s is nearness.
+// Six platforms lead: three used in China on the left of the mast, three used in America on the right, each at its own
+// distance. The others stand far behind them in eight open places and take turns there, so every platform is seen.
 const LEADS=[
   {f:"xiaohongshu.svg",n:["Rednote","小紅書","小红书","Rednote"]},{f:"tiktok.png",n:["TikTok","TikTok","TikTok","TikTok"]},
-  {f:"channels",n:["WeChat Channels","微信視頻號","微信视频号","WeChat Channels"]},{f:"bilibili.svg",n:["Bilibili","嗶哩嗶哩","哔哩哔哩","Bilibili"]}];
-// [side, x, y, s], leads first in the order above
+  {f:"channels",n:["WeChat Channels","微信視頻號","微信视频号","WeChat Channels"]},{f:"instagram.png",n:["Instagram","Instagram","Instagram","Instagram"]},
+  {f:"bilibili.svg",n:["Bilibili","嗶哩嗶哩","哔哩哔哩","Bilibili"]},{f:"youtube.png",n:["YouTube","YouTube","YouTube","YouTube"]}];
+// [side, x, y, s], leads first in the order above. x runs from the mast to the edge of the screen, y from the top to the ring
 const SPOTS={
-  wide:[[[0,.15,.50,1.16],[1,.13,.40,.92],[0,.50,.30,.78],[1,.50,.60,1.02]],
-    [[0,.34,-.04,.8],[1,.31,-.02,1],[0,.43,.98,1.25],[1,.76,.12,1.3],[0,.73,.66,.95],[1,.83,.92,.8],[0,.90,.06,1.35],[1,1,.50,.65]]],
-  low:[[[0,.07,.46,1.1],[1,.07,.42,.92],[0,.40,.42,.8],[1,.41,.50,1]],
-    [[0,.24,-.02,.9],[1,.24,1,1.1],[0,.63,1,1.1],[1,.62,.02,.85],[0,.74,.10,.8],[1,.80,.85,1.2],[0,.94,.72,1.1],[1,1,.15,.8]]],
-  tall:[[[0,.46,.27,1.22],[1,.22,.18,.86],[0,.50,.76,.88],[1,.56,.63,1.08]],
-    [[0,-.02,.02,.95],[1,.80,.02,1.25],[0,.02,.50,.75],[1,-.02,.50,.9],[0,.94,.55,1.2],[1,.98,.34,.7],[0,.92,-.02,.7],[1,.16,.97,1.15]]]};
+  wide:[[[0,.265,.60,1.28],[1,.25,.27,1],[0,.485,.17,.84],[1,.48,.60,1.2],[0,.71,.50,1.04],[1,.70,.20,.86]],
+    [[0,.33,-.02,.8],[1,.42,.0,.85],[0,.88,.20,1],[1,.90,.58,1.3],[0,.95,.80,1.25],[1,.97,.16,.75],[0,.53,.74,.75],[1,.70,.78,.7]]],
+  tall:[[[0,.48,.17,1.16],[1,.30,.13,.84],[0,.80,.49,.8],[1,.80,.41,1.1],[0,.58,.82,.98],[1,.60,.79,.9]],
+    [[0,-.02,.0,.9],[1,.86,.02,1.2],[0,.02,.50,.75],[1,.16,.52,.8],[0,.98,.10,1.1],[1,1,.70,.7],[0,.98,.90,.8],[1,.10,.98,1]]]};
 const caps=LEADS.map(()=>{const d=el("div","",stepsEl);d.className="cap";return d});
 function broadcast(dt,bgTex,at,see,tower,active,phone){
   castT=active?Math.min(4,castT+dt):Math.max(0,Math.min(castT,1.4)-dt*3);
@@ -1757,10 +1758,10 @@ function broadcast(dt,bgTex,at,see,tower,active,phone){
   gl.uniform2f(u.uView,vw,vh);gl.uniform2f(u.uCen,tipX,tipY);gl.uniform2f(u.uBox,vw,phone?250:420);
   gl.uniform1f(u.uTime,reduce?0:now);gl.uniform1f(u.uAlpha,grow);gl.uniform1f(u.uGap,phone?44:92);gl.uniform1f(u.uReach,phone?260:640);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const top0=phone?64:80,floor=at.y+at.half,short=!phone&&floor-top0<190;
-  const big=phone?Math.min(58,vw*.074):short?34:Math.min(62,vw*.0415,(floor-top0)*.235),little=phone?Math.min(21,vw*.029):short?14:Math.min(19,vw*.0135);
-  const inner=at.half*tower.ext[0]+(phone?little*.6:big*.75),width=phone?vw/2-inner-little-Math.max(8,vw*.03):Math.min(580,vw/2-inner-little-54);
-  const top=top0+little*1.6,low=floor-little*(phone?.6:1.2),plan=SPOTS[phone?"tall":short?"low":"wide"];
+  const top0=phone?64:46,floor=phone?at.y+at.half:at.floor;
+  const big=phone?Math.min(58,vw*.068):Math.min(74,vw*.04,(floor-top0)*.235),little=phone?Math.min(21,vw*.029):Math.min(22,vw*.0135);
+  const inner=phone?at.half*tower.ext[0]+little*.6:0,width=phone?vw/2-inner-little-Math.max(8,vw*.03):Math.min(820,vw/2-62);
+  const top=top0+little*(phone?1.6:1),low=phone?floor-little*.6:floor,plan=SPOTS[phone?"tall":"wide"];
   const put=(sol,[side,sx,sy,near],half,k,wait,fade,lively,drift)=>{
     half*=near;
     const tx=at.x+(side?1:-1)*(inner+sx*width)+lx*drift*near,ty=top+sy*(low-top)+ly*drift*near*.6,p=Math.max(0,Math.min(1,(castT-wait)/.75));if(!p||!sol)return 0;
@@ -1772,14 +1773,14 @@ function broadcast(dt,bgTex,at,see,tower,active,phone){
     draw(sol,Math.min(1,p*2.2)*see*fade,bgTex,{x,y,half:half*(.25+.75*m)*(1+lively*hit)},k*1.3+side*2,.7);
     return{x,y,p,half};
   };
-  const rest=S[2].opts.map(o=>o.logo).filter(f=>f!=="wechat.png"&&!LEADS.some(q=>q.f===f));
+  const rest=S[2].opts.map(o=>o.logo).filter(f=>f!=="wechat.png"&&f!=="douyin.svg"&&!LEADS.some(q=>q.f===f));
   plan[1].forEach((spot,k)=>{ // two platforms share each far place, fading from one to the other
     const t=reduce?.25:(now*.13+k*.29)%1,first=t<.5,e=Math.min(1,Math.min(t%.5,.5-t%.5)/.07),f=rest[first?k:k+8]||rest[k];if(!f)return;
     put(solidOf(f),spot,little*(.8+.2*e),k,.75+k*.06,(.30+.30*spot[3])*e,.05,phone?4:9)});
   LEADS.map((q,k)=>k).sort((a,b)=>plan[0][a][3]-plan[0][b][3]).forEach(k=>{ // nearest drawn last
     const q=LEADS[k],done=put(solidOf(q.f),plan[0][k],q.f==="channels"?big*1.12:big,k,.4+k*.1,1,.05,phone?10:26),d=caps[k];
     if(d.textContent!==q.n[lang])d.textContent=q.n[lang];
-    d.style.opacity=done?Math.max(0,done.p*4-3)*see:0;if(done){d.style.left=done.x+"px";d.style.top=done.y+done.half+(phone?5:8)+"px"}
+    d.style.opacity=done?Math.max(0,done.p*4-3)*see:0;if(done){const w=d.offsetWidth/2+6;d.style.left=Math.max(w,Math.min(vw-w,done.x))+"px";d.style.top=done.y+done.half+(phone?5:8)+"px"}
   });
 }
 
@@ -1804,17 +1805,24 @@ function stepsStage(dt,bgTex){
   if(stepShown!==i){turns+=stepShown<0?i:(i-stepShown+4)%4;stepWait=0}
   ringAt+=(turns-ringAt)*(reduce?1:1-Math.exp(-dt*4.5));
   const phone=vw<700||vw/vh<1.1,top=phone?66:84,bottom=panel.offsetTop-6,room=bottom-top;
-  const R=Math.min(phone?vw*.37:vw*.29,phone?170:440),tilt=phone?.36:.29,drop=R*Math.sin(tilt);
-  const half=Math.max(48,Math.min(phone?vw*.23:132,(room-drop*2-64)/2));
-  const tall=half*2+drop*2+58,y0=top+Math.max(0,(room-tall)/2);
-  const at={x:vw/2,y:y0+half,half},cy=y0+half*2+drop+8;
+  const R=Math.min(phone?vw*.37:vw*.29,phone?250:440),tilt=phone?.36:Math.max(.18,Math.min(.27,.18+(room-320)/2200)),drop=R*Math.sin(tilt);
+  let half,at,cy;
+  if(phone){
+    half=Math.max(48,Math.min(vw*.28,190,(room-drop*2-64)/2));
+    const y0=top+Math.max(0,(room-half*2-drop*2-58)/2);at={x:vw/2,y:y0+half,half};cy=y0+half*2+drop+8;
+  }else{
+    // it stands in the middle of the ring, and the ring lies just above the heading
+    const high=38,low=bottom-drop*1.25-R*.1;half=Math.max(60,Math.min(196,vw*.135,(low-high)/1.72));
+    cy=low-Math.max(0,low-high-half*1.72)*.4;at={x:vw/2,y:cy-half*.84,half,floor:cy};
+  }
   const ang=-ringAt*Math.PI/2+(reduce?0:lx*.25),c=Math.cos(ang),sn=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt);
   const rot=[c,sn*st,-sn*ct, 0,ct,st, sn,-c*st,c*ct];
-  const span=nodes.map(d=>d.offsetWidth/2);
+  const span=nodes.map(d=>d.offsetWidth/2),body=solidOf("step"+i),wing=body?body.ext[0]*(i===2?.8:1):.8;
   nodes.forEach((d,k)=>{const a=k*Math.PI/2+ang,x=Math.sin(a),z=Math.cos(a),f=5/(5-z*ct);
     const side=k===i?0:Math.max(0,Math.abs(x)-.6)*2.5; // the two at the sides sit just outside the ring
+    const back=phone?0:Math.max(0,-z-.8)*5; // the farthest name steps out from behind the object
     const front=phone?0:Math.max(0,z-.8)*5; // on a wide screen the nearest name stands beside its bead, clear of the heading
-    d.style.left=Math.max(30,Math.min(vw-30,vw/2+x*R*f+Math.sign(x)*side*(phone?4:34+span[k])+front*(R*.1*f+18+span[k])))+"px";d.style.top=(cy+z*st*R*f+(k===i?.1:.07)*R*f+4-front*((k===i?.1:.07)*R*f-10)-side*(phone?R*.07+34:22))+"px";
+    d.style.left=Math.max(30,Math.min(vw-30,vw/2+x*R*f+Math.sign(x)*side*(phone?4:34+span[k])+front*(R*.1*f+18+span[k])+back*(half*wing+26+span[k])))+"px";d.style.top=(cy+z*st*R*f+(k===i?.1:.07)*R*f+4-front*((k===i?.1:.07)*R*f-10)-side*(phone?R*.07+42:22))+"px";
     d.classList.toggle("on",k===i)});
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
