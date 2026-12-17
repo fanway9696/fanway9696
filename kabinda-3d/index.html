@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
 .lang button{padding:8px 10px;font-size:13px;font-weight:600;opacity:.6;border-bottom:2px solid transparent}
 .lang button[aria-pressed=true]{opacity:1;border-bottom-color:var(--red)}
-#scrim{position:fixed;z-index:1;left:0;right:0;bottom:0;height:52%;pointer-events:none;background:linear-gradient(transparent,rgba(3,7,4,.9) 75%)}
+#scrim{transition:opacity .5s;position:fixed;z-index:1;left:0;right:0;bottom:0;height:52%;pointer-events:none;background:linear-gradient(transparent,rgba(3,7,4,.9) 75%)}
 #panel{position:fixed;z-index:2;left:clamp(20px,3.5vw,52px);right:20px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:760px;transition:opacity .35s,transform .6s cubic-bezier(.16,1,.3,1)}
 #map{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0}
 #steps{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;visibility:hidden}
@@ -88,6 +88,10 @@ nav button[aria-current=true]{opacity:1;border-top-color:var(--ivory)}
 @media(max-width:1100px){.many #panel{max-width:none;right:0}.many #panel p{margin-right:20px}
  .many .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 56px 3px 3px;margin-left:-3px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);overscroll-behavior-x:contain}
  .many .chips::-webkit-scrollbar{display:none}.many .chips button{flex:none}}
+@media(min-width:1000px){ /* the How page keeps its words low and compact, so the ring and what stands in it have air */
+ .loop #panel{max-width:min(1100px,calc(100vw - clamp(40px,7vw,104px)))}.loop h2{font-size:clamp(28px,min(4.2vw,6.6vh),62px)}
+ .loop #panel p{max-width:none;min-height:1.65em;margin-top:10px}.loop .chips{display:inline-flex;vertical-align:middle;margin-top:14px}.loop .src{display:inline-block;margin:14px 0 0 16px;vertical-align:middle}}
+@media(max-width:1200px){.loop #hint{display:none}}
 .nogl #panel{top:30%;bottom:auto}
 @media(max-width:760px){
  nav button{font-size:10px;letter-spacing:0;flex:1 1 auto}
@@ -195,7 +199,7 @@ function el(tag,text,parent){const n=document.createElement(tag);if(text)n.textC
 function render(){
   const s=S[cur],o=s.opts&&s.opts[sel[cur]];
   const slid=[...panel.querySelectorAll(".chips")].map(c=>c.scrollLeft),same=document.body.classList.contains("many");
-  document.body.classList.toggle("many",!!s.groups);
+  document.body.classList.toggle("many",!!s.groups);document.body.classList.toggle("loop",s.shape==="loop");
   panel.textContent="";
   const h=el(cur?"h2":"h1","",panel);h.setAttribute("aria-label",s.h[lang]);
   const G=s.hi&&HI[hi],say=G?(Array.isArray(G[1])?G[1][lang===2?1:0]:G[1]):s.h[lang],code=G?G[2]:LANGS[lang].slice(0,2),tight=code==="zh"||code==="ja";
@@ -972,7 +976,6 @@ function sweets(dt){
     const t=c.age/c.life,grow=Math.min(1,c.age/.14),pop=grow*(1+.25*Math.sin(grow*3.1416))*(t>.7?1-(t-.7)/.3:1);
     cPos.set([c.x,c.y,c.z,c.size*1.25*pop*(c.vz===undefined?1:1+c.z/250)],n*4);cRot.set([c.rot[0],c.rot[1],c.rot[2],c.style],n*4);n++;
   }
-  n=shards(dt,n);
   if(!n)return;
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.useProgram(candy.p);gl.bindVertexArray(candyVao);
   gl.uniform2f(candy.u.uRes,vw,vh);
@@ -1609,6 +1612,7 @@ function emotes(dt){
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
 }
 // the piece shatters: every part of it becomes a sweet of that colour, then they fly home
+const scrimEl=document.querySelector("#scrim");
 let boom=null,stage=null,touchedAt=-1e9;
 function homeOf(sol,ux,uy,at){
   const R=turned(),z=sol.deep,h=at.half*(sol.wide?1.45:1);
@@ -1620,52 +1624,173 @@ function pick(sol,h,most){ // spots that cover the whole shape with a few hundre
   let k=1;while(k<8&&sol.spots.filter(q=>q[5]%k===0&&q[6]%k===0).length>most)k++;
   return{list:sol.spots.filter(q=>q[5]%k===0&&q[6]%k===0),gap:k*6/384*h};
 }
+// ---- the burst of sweets. One camera: every sweet rushes along its own line of sight from the object towards the viewer.
+// Small ones stay deep in the picture, a few stop right at the glass, and some fly past the lens, out of focus
+const popProg=program(`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aPos;layout(location=3) in vec4 aRot;layout(location=4) in vec4 aMore;
+uniform vec2 uRes;out vec3 vN,vL,vE;flat out vec4 vC;flat out float vFog;flat out float vKind;
+mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0, 0,c,s, 0,-s,c);}
+mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0,-s, 0,1,0, s,0,c);}
+mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0, -s,c,0, 0,0,1);}
+void main(){
+  mat3 R=rz(aRot.z)*ry(aRot.y)*rx(aRot.x);
+  vec3 q=aP*vec3(1.,aMore.y,aMore.y),p=R*q*aPos.w;
+  float f=1./(1.-clamp(p.z/860.,-1.,.62));                          // the end nearer the eye is larger
+  vN=R*(aN/vec3(1.,aMore.y,aMore.y));vL=aP;vE=vec3((aPos.xy/uRes-.5)*vec2(1.,-1.)*.7,1.);
+  float st=aRot.w;vC=vec4(floor(st/1024.),floor(mod(st,1024.)/32.),mod(st,32.),0.)/31.;vFog=aMore.x;vKind=aMore.z;
+  gl_Position=vec4((aPos.x+p.x*f)/uRes.x*2.-1.,1.-(aPos.y-p.y*f)/uRes.y*2.,-log2(max(aPos.z,.02))/8.-p.z/max(aPos.w,1.)*.03,1.);
+}`,`#version 300 es
+precision highp float;in vec3 vN,vL,vE;flat in vec4 vC;flat in float vFog;flat in float vKind;uniform vec3 uMain;out vec4 o;
+float room(vec3 d){ // two soft lamps and a floor glow, seen in the wrapper
+  float a=smoothstep(.10,.0,max(abs(d.x+.42)-.20,abs(d.y-.52)-.13)),b=smoothstep(.16,.0,max(abs(d.x-.66)-.06,abs(d.y-.10)-.42));
+  return a*1.+b*.5+smoothstep(-.2,-1.,d.y)*.10;
+}
+void main(){
+  vec3 n=normalize(vN),e=normalize(vE);if(dot(n,e)<0.)n=-n;
+  float x=vL.x,ax=abs(x),th=atan(vL.z,vL.y);
+  vec3 milk=vec3(.99,.96,.88),base=vC.rgb,trim=mix(base,milk,.86);
+  if(min(base.r,min(base.g,base.b))>.66){base=milk;trim=uMain;}
+  float aw=fwidth(x)+.002;
+  if(ax<.3){
+    float band=smoothstep(.035+aw,.035-aw,abs(ax-.225)),mark;
+    if(vKind<.5){float w=sin(th*3.+x*19.);mark=smoothstep(-fwidth(w),fwidth(w),w-.15);}         // a ribbon wound round it
+    else if(vKind<1.5){vec2 g=vec2(x*13.,th*1.9099);g.x+=.5*step(1.,mod(g.y,2.));vec2 c=fract(g)-.5;float d=length(c*vec2(.9,1.));mark=smoothstep(.27+fwidth(d),.27-fwidth(d),d);} // dots
+    else mark=smoothstep(.085+aw,.085-aw,ax);                                                  // one broad label
+    base=mix(base,trim,max(band,mark*step(ax,.205)));
+  }else{
+    float f=(ax-.3)/.28;base*=.80+.26*smoothstep(-.4,.4,sin(th*9.));
+    base=mix(base,trim,smoothstep(.535-aw,.535+aw,ax));base*=mix(.5,1.,smoothstep(.0,.22,f));
+  }
+  float fold=ax>.3?1.:smoothstep(.16,.30,ax)*.6;
+  n=normalize(n+vec3(sin(x*41.+th*5.)*.06,sin(th*9.-x*23.)*.26*fold,cos(th*9.)*.16*fold));
+  vec3 l=normalize(vec3(-.5,.65,.62)),r=reflect(-e,n);
+  float diff=max(dot(n,l),0.),wrap=max(0.,dot(n,l)*.6+.4),spec=pow(max(dot(r,l),0.),60.),rim=pow(1.-max(0.,dot(n,e)),3.);
+  vec3 c=base*(.20+.36*wrap+.52*diff)+base*base*.16+room(r)*(.34+.5*rim)+spec*.9+rim*(uMain*.22+base*.30);
+  c=mix(c,vec3(.010,.040,.024)+uMain*.05,vFog);
+  o=vec4(min(c,vec3(1.)),1.);
+}`);
+const laySrc=`#version 300 es
+precision highp float;in vec2 vUV;out vec4 o;uniform sampler2D uTex;uniform vec2 uOff;uniform vec2 uLod;uniform float uShade;
+void main(){
+  vec4 c=textureLod(uTex,vUV,0.);float sh=0.;
+  if(uLod.x>0.){vec2 px=uLod.x/vec2(textureSize(uTex,0));c=vec4(0.);float w=0.; // an even disc, so out of focus looks like glass
+    for(int i=0;i<24;i++){float f=sqrt((float(i)+.5)/24.),a=float(i)*2.39996;c+=textureLod(uTex,vUV+vec2(cos(a),sin(a))*f*px,.6);w+=1.;}c/=w;}
+  if(uShade>0.)for(int i=0;i<5;i++){float a=float(i)*1.2566;sh+=textureLod(uTex,vUV-uOff+vec2(cos(a),sin(a))*uOff.x*.55,uLod.y).a*.2;}
+  o=vec4(c.rgb,c.a+(1.-c.a)*sh*uShade);
+}`,layProg=program(QUAD,laySrc);
+const MAXP=300,sPos=new Float32Array(MAXP*4),sRot=new Float32Array(MAXP*4),sMore=new Float32Array(MAXP*4),popVao=gl.createVertexArray();gl.bindVertexArray(popVao);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sweet),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+const sBufs=[sPos,sRot,sMore].map((d,i)=>[d,cAttr(2+i,d)]);gl.bindVertexArray(vao);
+// smooth-edged layers: sharp ones at full size, the out-of-focus one at a quarter
+let popT=null;
+function popLayers(){
+  const w=canvas.width,h=canvas.height;if(popT&&popT.w===w&&popT.h===h)return popT;
+  if(popT)for(const l of[popT.full,popT.soft]){gl.deleteFramebuffer(l.ms);gl.deleteFramebuffer(l.f);gl.deleteRenderbuffer(l.rc);gl.deleteRenderbuffer(l.rd);gl.deleteTexture(l.t)}
+  const make=(w,h)=>{const n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)),rb=k=>{const b=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,k,w,h);return b};
+    const l={w,h,ms:gl.createFramebuffer(),f:gl.createFramebuffer(),rc:rb(gl.RGBA8),rd:rb(gl.DEPTH_COMPONENT24),t:gl.createTexture()};
+    gl.bindFramebuffer(gl.FRAMEBUFFER,l.ms);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,l.rc);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,l.rd);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,l.t);gl.texStorage2D(gl.TEXTURE_2D,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);
+    for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,l.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,l.t,0);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return l};
+  return popT={w,h,full:make(w,h),soft:make(Math.ceil(w/4),Math.ceil(h/4))};
+}
+function popDraw(l,n,main,blurred,shade,reach){
+  if(!n)return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,l.ms);gl.viewport(0,0,l.w,l.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(popProg.p);gl.bindVertexArray(popVao);gl.uniform2f(popProg.u.uRes,vw,vh);gl.uniform3fv(popProg.u.uMain,main);
+  for(const[d,b]of sBufs){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,n*4)}
+  gl.drawArraysInstanced(gl.TRIANGLES,0,sweet.length/6,n);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,l.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,l.f);gl.blitFramebuffer(0,0,l.w,l.h,0,0,l.w,l.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  bindTex(0,l.t);if(shade||blurred)gl.generateMipmap(gl.TEXTURE_2D);
+  gl.useProgram(layProg.p);gl.bindVertexArray(quadVao);const u=layProg.u;gl.uniform1i(u.uTex,0);gl.uniform2f(u.uOff,reach/vw,-reach*1.5/vh);gl.uniform2f(u.uLod,blurred,Math.log2(Math.max(2,reach*.55*canvas.width/vw)));gl.uniform1f(u.uShade,shade);
+  gl.drawArrays(gl.TRIANGLES,0,3);bindTex(0,null);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);
+}
+const shade555=(r,g,b,k)=>{const q=v=>Math.max(0,Math.min(31,Math.round(v*k/255*31)));return q(r)*1024+q(g)*32+q(b)};
+const ACCENT=[[233,182,84],[233,182,84],[233,182,84],[214,66,52]];
+// where each sweet ends up: sizes fall away quickly from a few large to many small, the larger the nearer the edge,
+// none on the words, and the large ones spread evenly round the middle
 function scatter(sol,at,ox,oy,power){
-  const h=at.half*(sol.wide?1.45:1),unit=Math.min(1,vw/900+.45)*power,{list,gap}=pick(sol,h,vw<700?170:260);
-  return list.map(q=>{
-    const ux=q[0]+(rnd()-.5)*gap*.6/h,uy=q[1]+(rnd()-.5)*gap*.6/h,dx=ux-ox,dy=uy-oy,L=Math.hypot(dx,dy)||1,mid=Math.hypot(ux,uy)||1,v=(150+rnd()*rnd()*620)*unit;
-    return{ux,uy,tx:ux,ty:uy,delay:Math.min(.22,L/3*.24),x:0,y:0,z:0,born:false,
-      vx:(dx/L*.55+ux/mid*.6)*v+(rnd()-.5)*200*power,vy:-(dy/L*.55+uy/mid*.6)*v+(rnd()-.5)*200*power-110*unit,vz:rnd()*rnd()*1000*power,
-      size:gap*(.86+rnd()*.5),rot:[rnd()*6.3,(rnd()-.5)*1.2,rnd()*6.3],spin:[(rnd()-.5)*10,(rnd()-.5)*8,(rnd()-.5)*10],
-      style:tint(q[2],q[3],q[4])};
+  const h=at.half*(sol.wide?1.45:1),phone=vw<700,{list,gap}=pick(sol,h,phone?150:230),parts=list.slice();
+  for(let i=parts.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[parts[i],parts[j]]=[parts[j],parts[i]]}
+  const cx=at.x,cy=at.y,B=Math.min(vh*.5,vw*(phone?.56:.4)),pt=panel.offsetTop-16,pr=Math.max(...[...panel.querySelectorAll(".w,p,.chips button,.src")].map(e=>e.getBoundingClientRect().right))+14,foot=vh-76,bar=phone?58:70,side=phone?112:215,onBar=(x,y,b)=>y-b<bar&&(x-b<side||x+b>vw-side); // the logo and the languages
+  const edge=a=>{const c=Math.cos(a),s=Math.sin(a);return Math.min(c>0?(vw-cx)/c:c<0?-cx/c:1e9,s>0?(foot-cy)/s:s<0?-cy/s:1e9)};
+  const past=phone?3:5,kids=[],turn=rnd()*6.283,unit=gap*.62;
+  return parts.map((q,i)=>{
+    const ux=q[0]+(rnd()-.5)*gap*.6/h,uy=q[1]+(rnd()-.5)*gap*.6/h,fly=i<past,k=i-past;
+    let r,X=0,Y=0;
+    if(fly){ // past the lens and out of the picture
+      r=B*(.62+rnd()*.3);let a=turn+i*6.283/past+(rnd()-.5)*.7,d=edge(a);
+      const onWords=()=>[.35,.5,.65,.8,.95,1.1,1.25].some(m=>{const x=cx+Math.cos(a)*d*m,y=cy+Math.sin(a)*d*m,b=r*m*.7;return y+b>pt&&x-b<pr||onBar(x,y,b)}); // never across the words
+      for(let n=0;n<40&&onWords();n++){a=rnd()*6.283;d=edge(a)}if(onWords()){a=-1.57+(rnd()-.5)*.5;d=edge(a)}
+      X=cx+Math.cos(a)*(d+r*1.5);Y=cy+Math.sin(a)*(d+r*1.5);
+    }else{
+      r=Math.max(phone?3.2:4.2,B*(phone?.40:.46)*Math.pow(k+1,-.60)*(.92+rnd()*.16));
+      const body=r*.74,ideal=k<3?.78:k<10?.66:k<40?.56:.40;let cost=1e9;
+      for(let n=0;n<(k<60?260:40);n++){
+        let x,y,a,m;if(k<9){a=rnd()*6.283;const e=edge(a);m=.12+rnd()*.9;x=cx+Math.cos(a)*e*m;y=cy+Math.sin(a)*e*m}else{x=rnd()*vw;y=rnd()*foot;a=Math.atan2(y-cy,x-cx);m=Math.hypot(x-cx,y-cy)/edge(a)}
+        if(y+body>pt&&x-body<pr||y+body>foot||k<60&&onBar(x,y,body*1.15))continue;                       // keep clear of the words
+        if(k>2&&(x<body||x>vw-body||y<body*.8)||x<-r*.1||x>vw+r*.1||y<-r*.1)continue;
+        let bad=0,c=Math.abs(m-ideal)*(k<10?1.3:.5)+rnd()*(k<10?.12:.5);
+        for(const o of kids){const g=Math.hypot(x-o.x,y-o.y),need=(body+o.b)*(k<24?1.02:.86);if(g<need){bad=1;break}
+          if(k<9&&o.i<9){const w=Math.abs(((Math.atan2(o.y-cy,o.x-cx)-a)%6.283+9.425)%6.283-3.1416);c+=Math.max(0,1-w/1.5)*.55}}
+        if(!bad&&c<cost){cost=c;X=x;Y=y}
+      }
+      if(cost>1e8){const a=rnd()*6.283,m=.2+rnd()*.5;r*=k<40?.35:1;X=cx+Math.cos(a)*edge(a)*m;Y=cy+Math.sin(a)*edge(a)*m;if(Y>pt&&X<pr)Y=cy-Math.abs(Y-cy)*.4}
+      if(k<90)kids.push({x:X,y:Y,b:body,i:k});
+    }
+    const gold=!fly&&rnd()<.09,c=gold?ACCENT[rnd()*4|0]:[q[2],q[3],q[4]],tone=gold?1:.84+rnd()*.3,s=Math.max(.16,r/(unit*1.7));
+    const away=Math.atan2(-(Y-cy),X-cx);
+    return{ux,uy,tx:ux,ty:uy,fly,k,s,unit,wait:Math.min(.16,Math.hypot(ux-ox,uy-oy)/3*.2)+rnd()*.05+(fly?.02+i*.07:0),
+      wx:(X-cx)/s,wy:(Y-cy)/s,z:LENS*(1-1/s),rate:fly?2.6:2.9+rnd()*1.3,plump:.92+rnd()*.5,kind:rnd()*3|0,
+      rz:away+(rnd()-.5)*(k<6?.9:1.9)+(rnd()<.5?3.1416:0),ry:(rnd()<.5?-1:1)*(k<8?.45+rnd()*.35:rnd()*.95),rx:rnd()*6.3,
+      roll:(rnd()<.5?-1:1)*(.5+rnd()*1.3),tum:[(rnd()-.5)*9,(rnd()-.5)*7,(rnd()-.5)*8],ph:rnd()*6.3,
+      style:shade555(...c,tone),px:0,py:0,power};
   });
 }
 function explode(px,py){
   if(reduce||!stage||stage.see<.6||boom&&boom.t<boom.end-.3)return;
   const{sol,at}=stage,h=at.half*(sol.wide?1.45:1),ox=(px-at.x)/h,oy=(at.y-py)/h,c=S[Math.round(pos)],emo=c.nav[0]==="Platforms"?c.opts[sel[Math.round(pos)]].logo:null;
-  boom={sol,to:sol,at,t:0,out:emo?2.6:1.45,back:emo?.8:.85,end:emo?3.72:2.65,parts:emo?[]:scatter(sol,at,ox,oy,1),kids:emo?bouquet(sol,at,ox,oy):null,ox,oy,emo};touchedAt=performance.now();
+  boom={sol,to:sol,at,t:0,out:emo?2.6:2.5,back:emo?.8:.95,end:emo?3.72:3.72,parts:emo?[]:scatter(sol,at,ox,oy,1),kids:emo?bouquet(sol,at,ox,oy):null,ox,oy,emo};touchedAt=performance.now();
 }
 // between two steps the sweets of one object fly out and gather as the next
 function morph(from,to,at){
-  const parts=scatter(from,at,0,0,.55),{list}=pick(to,at.half,vw<700?170:260),order=a=>a.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));
+  const parts=scatter(from,at,0,0,.55),{list}=pick(to,at.half,vw<700?150:230),order=a=>a.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));
   const goal=order(list.slice());order(parts.map(c=>[c.ux,c.uy,c])).forEach((o,i)=>{const c=o[2],q=goal[Math.floor(i*goal.length/parts.length)];
-    c.delay*=.4;c.tx=q[0];c.ty=q[1];c.next=tint(q[2],q[3],q[4])});
-  boom={sol:from,to,at,t:0,out:.5,back:.65,end:1.45,parts,ox:0,oy:0};
+    c.wait*=.5;c.tx=q[0];c.ty=q[1];c.next=shade555(q[2],q[3],q[4],.84+rnd()*.3)});
+  boom={sol:from,to,at,t:0,out:1.25,back:.8,end:2.3,parts,ox:0,oy:0};
 }
-// adds the flying pieces to the instance list, returns the new count
-function shards(dt,n){
-  if(!boom)return n;
-  if(!stage||stage.see<.05||stage.sol!==boom.to){boom=null;return n}
+// the flying sweets, drawn in three layers of depth
+function shards(dt){
+  if(!boom)return;
+  if(!stage||stage.see<.05||stage.sol!==boom.to){boom=null;return}
   const t=(boom.t+=dt);
-  if(t>boom.end){boom=null;return n}
-  const{out,back,end}=boom,at=stage.at;
-  for(const c of boom.parts){
-    const age=t-c.delay;if(age<0||n>=MAXC)continue;
-    const home=c.born&&t>=out?homeOf(boom.to,c.tx,c.ty,at):homeOf(boom.sol,c.ux,c.uy,at);
-    if(!c.born){c.born=true;c.x=home[0];c.y=home[1]}
-    let x,y,z,size=c.size;
-    if(t<out){
-      c.vx*=1-dt*2.1;c.vy=c.vy*(1-dt*2.1)+430*dt;c.vz*=1-dt*2.4;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z=Math.min(520,c.z+c.vz*dt);
-      for(let k=0;k<3;k++)c.rot[k]+=c.spin[k]*dt;
-      x=c.x;y=c.y;z=c.z;size*=(1+.18*Math.min(1,age*8))*(1+z/300);
-    }else{
-      const e=Math.min(1,(t-out)/back),m=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
-      x=c.x+(home[0]-c.x)*m;y=c.y+(home[1]-c.y)*m;z=c.z*(1-m);size*=(1+z/300)*(t>end-.3?Math.max(0,1-(t-end+.3)/.3):1);
-      for(let k=0;k<3;k++)c.rot[k]+=c.spin[k]*dt*(1-m)*.5;
-    }
-    cPos.set([x,y,z,size*1.3],n*4);cRot.set([c.rot[0],c.rot[1],c.rot[2],c.next&&t>out+back*.45?c.next:c.style],n*4);n++;
+  if(t>boom.end){boom=null;return}
+  if(boom.emo||!boom.parts.length)return;
+  const{out,back,end,parts}=boom,at=stage.at,cx=at.x,cy=at.y,layers=[[],[],[]];
+  for(const c of parts){
+    const a=t-c.wait;if(a<=0)continue;
+    const going=t>=out,[hx,hy]=homeOf(going?boom.to:boom.sol,going?c.tx:c.ux,going?c.ty:c.uy,at);
+    // out: spread first, then rush forward; back: the same road in reverse
+    let m=0;if(going){m=Math.min(1,(t-out)/back);m=m<.5?4*m*m*m:1-Math.pow(-2*m+2,3)/2}
+    const e=(1-Math.exp(-5*a)*Math.cos(4.2*a))*(1-m),f=(1-Math.exp(-c.rate*a)*(1+c.rate*a*.35))*(1-m),calm=Math.min(1,a*1.6)*(1-m);
+    const z=Math.min(LENS*(c.fly?.985:.955),c.z*f+(c.z>0?1-c.z/LENS:.25)*Math.min(a,out)*(c.fly?420:c.k<9?42:36)*calm),s=LENS/(LENS-z);
+    const X0=hx-cx,Y0=hy-cy,par=Math.min(46,5.5*s)*calm;
+    const x=cx+(X0+(c.wx-X0)*e)*s-lx*par,y=cy+(Y0+(c.wy-Y0)*e)*s-ly*par*.7+Math.sin(now*1.3+c.ph)*Math.min(9,3*s)*calm;
+    let size=c.unit*2/1.16*(1+.7*Math.min(1,a*2.2)*(1-m))*s*Math.min(1,.35+a*7);if(t>end-.3)size*=Math.max(0,(end-t)/.3);
+    if(x+size<0||x-size>vw||y+size<0||y-size>vh||size<.5)continue;
+    const w=Math.exp(-2.6*a)+m*(1-m)*1.6,q=a;
+    const far=Math.max(0,Math.min(.72,(.95-s)*.95));
+    layers[c.fly?2:c.k<9?1:0].push([x,y,s,size,c.rx+c.roll*q+c.tum[0]*w*.4,c.ry+Math.sin(now*.9+c.ph)*.14*calm+c.tum[1]*w*.4,c.rz+c.tum[2]*w*.4,c.next!==undefined&&m>.45?c.next:c.style,far,c.plump,c.kind]);
   }
-  return n;
+  const A=STEPS.find((q,i)=>boom.sol===solidOf("step"+i)),Z=STEPS.find((q,i)=>boom.to===solidOf("step"+i)),mix=Math.max(0,Math.min(1,(t-out)/back)),ca=rgb(A?A.c:"#35c46d"),cz=rgb(Z?Z.c:"#35c46d"),main=ca.map((v,i)=>v+(cz[i]-v)*mix);
+  const L=popLayers(),near=Math.min(1,t*1.6)*(1-mix),fill=q=>{q.length=Math.min(q.length,MAXP);q.forEach((v,n)=>{sPos.set([v[0],v[1],v[2],v[3]],n*4);sRot.set([v[4],v[5],v[6],v[7]],n*4);sMore.set([v[8],v[9],v[10],0],n*4)});return q.length};
+  popDraw(L.full,fill(layers[0]),main,0,.34,vw<700?4:7);
+  popDraw(L.full,fill(layers[1]),main,0,.62*near+.001,vw<700?13:26);
+  popDraw(L.soft,fill(layers[2]),main,vw<700?2.2:3.2,.4*near+.001,vw<700?20:40);
+  gl.enable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);
 }
 function onPiece(x,y){
   if(!stage||stage.see<.6)return false;
@@ -1758,8 +1883,8 @@ function broadcast(dt,bgTex,at,see,tower,active,phone){
   gl.uniform2f(u.uView,vw,vh);gl.uniform2f(u.uCen,tipX,tipY);gl.uniform2f(u.uBox,vw,phone?250:420);
   gl.uniform1f(u.uTime,reduce?0:now);gl.uniform1f(u.uAlpha,grow);gl.uniform1f(u.uGap,phone?44:92);gl.uniform1f(u.uReach,phone?260:640);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const top0=phone?64:46,floor=phone?at.y+at.half:at.floor;
-  const big=phone?Math.min(58,vw*.068):Math.min(74,vw*.04,(floor-top0)*.235),little=phone?Math.min(21,vw*.029):Math.min(22,vw*.0135);
+  const top0=phone?64:Math.max(70,Math.min(108,vh*.125)),floor=phone?at.y+at.half:at.floor;
+  const big=phone?Math.min(58,vw*.068):Math.min(74,vw*.04,(floor-top0)*.215),little=phone?Math.min(21,vw*.029):Math.min(22,vw*.0135);
   const inner=phone?at.half*tower.ext[0]+little*.6:0,width=phone?vw/2-inner-little-Math.max(8,vw*.03):Math.min(820,vw/2-62);
   const top=top0+little*(phone?1.6:1),low=phone?floor-little*.6:floor,plan=SPOTS[phone?"tall":"wide"];
   const put=(sol,[side,sx,sy,near],half,k,wait,fade,lively,drift)=>{
@@ -1812,8 +1937,9 @@ function stepsStage(dt,bgTex){
     const y0=top+Math.max(0,(room-half*2-drop*2-58)/2);at={x:vw/2,y:y0+half,half};cy=y0+half*2+drop+8;
   }else{
     // it stands in the middle of the ring, and the ring lies just above the heading
-    const high=38,low=bottom-drop*1.25-R*.1;half=Math.max(60,Math.min(196,vw*.135,(low-high)/1.72));
-    cy=low-Math.max(0,low-high-half*1.72)*.4;at={x:vw/2,y:cy-half*.84,half,floor:cy};
+    const high=Math.max(64,Math.min(104,vh*.125)),low=bottom-drop*1.25-R*.1,tall=.84+Math.max(1,...STEPS.map((q,k)=>{const b=solidOf("step"+k);return b?b.ext[1]:1}))*1.04;
+    half=Math.max(56,Math.min(190,vw*.1,(low-high)/tall)); // the top of the tallest one stays below the logo and the languages
+    cy=low-Math.max(0,low-high-half*tall)*.45;at={x:vw/2,y:cy-half*.84,half,floor:cy};
   }
   const ang=-ringAt*Math.PI/2+(reduce?0:lx*.25),c=Math.cos(ang),sn=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt);
   const rot=[c,sn*st,-sn*ct, 0,ct,st, sn,-c*st,c*ct];
@@ -1837,6 +1963,7 @@ function stepsStage(dt,bgTex){
     stage={sol,at,see};
     if(stepShown!==i){const from=stepShown<0?null:solidOf("step"+stepShown);stepShown=i;if(from&&!reduce)morph(from,sol,at)}
     gl.useProgram(glassProg.p);gl.bindVertexArray(glassVao);
+    if(see>.99)popLayers(); // ready before the first burst
     const mast=solidOf("step2");
     if(mast){broadcast(dt,bgTex,at,see,mast,i===2,phone);gl.useProgram(glassProg.p);gl.bindVertexArray(glassVao)}
     let cut=null,alpha=see;
@@ -2022,6 +2149,9 @@ function frame(ms){
   glaze(dt,final.t);
   stepsStage(dt,final.t);
   sweets(dt);
+  shards(dt);
+  // the shade under the words lifts while the sweets are out; they keep clear of the words themselves
+  const lift=boom&&!boom.emo&&boom.t<boom.end-.6?".3":"";if(scrimEl.style.opacity!==lift)scrimEl.style.opacity=lift;
   requestAnimationFrame(frame);
 }
 const image=(src,set)=>new Promise(r=>{const i=new Image();i.onload=()=>{set(i);r()};i.onerror=r;i.src=src});
